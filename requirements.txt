@@ -2,3 +2,4 @@ Flask
 python-dotenv
 itsdangerous
 gunicorn
+requests

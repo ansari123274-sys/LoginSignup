@@ -1,10 +1,8 @@
 from flask import Flask, render_template, request, redirect, url_for, session
 import sqlite3
 import os
-import smtplib
-import ssl
+import requests
 
-from email.message import EmailMessage
 from dotenv import load_dotenv
 
 from itsdangerous import (
@@ -35,15 +33,16 @@ app = Flask(__name__)
 app.secret_key = os.getenv("SECRET_KEY")
 
 if not app.secret_key:
-    raise RuntimeError("SECRET_KEY missing in .env file")
+    raise RuntimeError("SECRET_KEY missing")
 
 
 # =====================================
-# GMAIL SETTINGS
+# BREVO SETTINGS
 # =====================================
+
+BREVO_API_KEY = os.getenv("BREVO_API_KEY")
 
 EMAIL_ADDRESS = os.getenv("EMAIL_ADDRESS")
-EMAIL_APP_PASSWORD = os.getenv("EMAIL_APP_PASSWORD")
 
 
 # =====================================
@@ -53,7 +52,6 @@ EMAIL_APP_PASSWORD = os.getenv("EMAIL_APP_PASSWORD")
 ADMIN_USERNAME = os.getenv("ADMIN_USERNAME")
 
 ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD")
-
 
 ADMIN_PASSWORD_HASH = (
     generate_password_hash(ADMIN_PASSWORD)
@@ -107,26 +105,40 @@ def create_database():
 
 
 # =====================================
-# SEND EMAIL FUNCTION
+# SEND EMAIL USING BREVO API
 # =====================================
 
 def send_email(receiver_email, reset_link):
 
-    if not EMAIL_ADDRESS or not EMAIL_APP_PASSWORD:
+    if not BREVO_API_KEY:
+        raise ValueError("BREVO_API_KEY is missing")
 
-        raise ValueError(
-            "Gmail settings are missing in .env file"
-        )
+    if not EMAIL_ADDRESS:
+        raise ValueError("EMAIL_ADDRESS is missing")
 
-    msg = EmailMessage()
+    url = "https://api.brevo.com/v3/smtp/email"
 
-    msg["Subject"] = "Reset Your Password"
+    headers = {
+        "accept": "application/json",
+        "api-key": BREVO_API_KEY,
+        "content-type": "application/json"
+    }
 
-    msg["From"] = EMAIL_ADDRESS
+    data = {
+        "sender": {
+            "name": "LoginSignup",
+            "email": EMAIL_ADDRESS
+        },
 
-    msg["To"] = receiver_email
+        "to": [
+            {
+                "email": receiver_email
+            }
+        ],
 
-    msg.set_content(f"""
+        "subject": "Reset Your Password",
+
+        "textContent": f"""
 Hello,
 
 You requested to reset your password.
@@ -140,22 +152,19 @@ This link will expire in 30 minutes.
 If you did not request this, ignore this email.
 
 Thank you!
-    """)
+        """
+    }
 
-    context = ssl.create_default_context()
+    response = requests.post(
+        url,
+        headers=headers,
+        json=data,
+        timeout=20
+    )
 
-    with smtplib.SMTP_SSL(
-        "smtp.gmail.com",
-        465,
-        context=context
-    ) as server:
+    response.raise_for_status()
 
-        server.login(
-            EMAIL_ADDRESS,
-            EMAIL_APP_PASSWORD
-        )
-
-        server.send_message(msg)
+    return response.json()
 
 
 # =====================================
@@ -737,4 +746,4 @@ create_database()
 
 if __name__ == "__main__":
 
-   app.run(debug=True)
+    app.run(debug=True)
