@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>User Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <div class="login-container">
+
+        <h1>Welcome, {{ user.full_name }}!</h1>
+
+        <h2>Your Profile</h2>
+
+        <div class="input-box">
+            <p><b>Full Name:</b> {{ user.full_name }}</p>
+        </div>
+
+        <div class="input-box">
+            <p><b>Username:</b> {{ user.username }}</p>
+        </div>
+
+        <div class="input-box">
+            <p><b>Email:</b> {{ user.email }}</p>
+        </div>
+
+        <div class="input-box">
+            <p><b>Phone:</b> {{ user.phone or 'Not provided' }}</p>
+        </div>
+
+        <br>
+
+        <a href="/edit-profile">
+            <button type="button">Edit Profile</button>
+        </a>
+
+        <br><br>
+
+        <a href="/logout">Logout</a>
+
+    </div>
+
+</body>
+</html>

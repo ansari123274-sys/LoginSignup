@@ -1,0 +1,53 @@
+```html
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Edit Profile</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <div class="login-container">
+
+        <h1>Edit Profile</h1>
+
+        {% if error %}
+            <p style="color: #ff4d6d;">{{ error }}</p>
+        {% endif %}
+
+        <form action="/edit-profile" method="POST">
+
+            <div class="input-box">
+                <input type="text" name="full_name"
+                       value="{{ user.full_name }}" required>
+            </div>
+
+            <div class="input-box">
+                <input type="text" name="username"
+                       value="{{ user.username }}" required>
+            </div>
+
+            <div class="input-box">
+                <input type="email" name="email"
+                       value="{{ user.email }}" required>
+            </div>
+
+            <div class="input-box">
+                <input type="tel" name="phone"
+                       value="{{ user.phone or '' }}">
+            </div>
+
+            <button type="submit">Save Changes</button>
+
+        </form>
+
+        <br>
+
+        <a href="/dashboard">Back to Dashboard</a>
+
+    </div>
+
+</body>
+</html>
+```

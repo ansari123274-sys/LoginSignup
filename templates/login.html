@@ -1,0 +1,81 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Login</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <div class="login-container">
+
+        <h1>Welcome Back!</h1>
+        <p>Login to your account</p>
+
+        <!-- Success Message -->
+        {% if success %}
+            <p style="color: #00ff99; margin-bottom: 15px;">
+                {{ success }}
+            </p>
+        {% endif %}
+
+        <!-- Error Message -->
+        {% if error %}
+            <p style="color: #ff4d6d; margin-bottom: 15px;">
+                {{ error }}
+            </p>
+        {% endif %}
+
+        <!-- Login Form -->
+        <form action="/" method="POST">
+
+            <div class="input-box">
+                <input
+                    type="email"
+                    name="email"
+                    placeholder="Enter Email"
+                    required
+                >
+            </div>
+
+            <div class="input-box">
+                <input
+                    type="password"
+                    name="password"
+                    placeholder="Enter Password"
+                    required
+                >
+            </div>
+            <p style="text-align: right; margin-bottom: 15px;">
+    <a href="/forgot-password" style="color: #a78bfa;">
+        Forgot Password?
+    </a>
+</p>
+
+            <button type="submit">Login</button>
+
+        </form>
+
+        <p style="margin-top: 20px;">
+            Don't have an account?
+            <a href="/signup" style="color: #a78bfa;">
+                Create Account
+            </a>
+        </p>
+
+        <p style="text-align: center; margin-top: 20px;">
+            <a href="/admin" style="color: #a78bfa; text-decoration: none;">
+                Admin Login
+            </a>
+        </p>
+
+    </div>
+
+</body>
+</html>

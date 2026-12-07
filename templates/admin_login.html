@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Login</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <div class="login-container">
+
+        <h1>Admin Login</h1>
+
+        <p>Login to Admin Panel</p>
+
+        {% if error %}
+            <p style="color: red;">{{ error }}</p>
+        {% endif %}
+
+        <form action="/admin" method="POST">
+
+            <div class="input-box">
+                <input
+                    type="text"
+                    name="username"
+                    placeholder="Admin Username"
+                    required>
+            </div>
+
+            <div class="input-box">
+                <input
+                    type="password"
+                    name="password"
+                    placeholder="Admin Password"
+                    required>
+            </div>
+
+            <button type="submit">Login as Admin</button>
+
+        </form>
+
+    </div>
+
+</body>
+
+</html>

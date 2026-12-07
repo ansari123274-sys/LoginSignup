@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Sign Up | Dark Premium</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <div class="login-container">
+
+        <h1>Create Account</h1>
+        <p>Join us and get started</p>
+
+        <!-- Error Message -->
+        {% if error %}
+            <p style="color: #ff4d6d; margin-bottom: 15px;">
+                {{ error }}
+            </p>
+        {% endif %}
+
+        <form action="/signup" method="POST">
+
+            <div class="input-box">
+                <input
+                    type="text"
+                    name="full_name"
+                    placeholder="Full Name"
+                    required>
+            </div>
+
+            <div class="input-box">
+                <input
+                    type="text"
+                    name="username"
+                    placeholder="Username"
+                    required>
+            </div>
+
+            <div class="input-box">
+                <input
+                    type="email"
+                    name="email"
+                    placeholder="Email Address"
+                    required>
+            </div>
+
+            <div class="input-box">
+                <input
+                    type="tel"
+                    name="phone"
+                    placeholder="Phone Number (Optional)">
+            </div>
+
+            <div class="input-box">
+                <input
+                    type="password"
+                    name="password"
+                    placeholder="Create Password"
+                    required>
+            </div>
+
+            <div class="input-box">
+                <input
+                    type="password"
+                    name="confirm_password"
+                    placeholder="Confirm Password"
+                    required>
+            </div>
+
+            <button type="submit">Create Account</button>
+
+        </form>
+
+        <div class="signup-link">
+            Already have an account?
+            <a href="/">Login</a>
+        </div>
+
+    </div>
+
+</body>
+</html>
