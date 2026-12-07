@@ -1,5 +1,3 @@
-
-
 from flask import Flask, render_template, request, redirect, url_for, session
 import sqlite3
 import os
@@ -21,25 +19,53 @@ from werkzeug.security import (
 )
 
 
-# Flask Setup
+# =====================================
+# LOAD ENVIRONMENT VARIABLES
+# =====================================
+
+load_dotenv()
+
+
+# =====================================
+# FLASK SETUP
+# =====================================
+
 app = Flask(__name__)
 
-app.secret_key = "my_secret_key_123"
+app.secret_key = os.getenv("SECRET_KEY")
+
+if not app.secret_key:
+    raise RuntimeError("SECRET_KEY missing in .env file")
 
 
-# Gmail Settings
-load_dotenv()
+# =====================================
+# GMAIL SETTINGS
+# =====================================
 
 EMAIL_ADDRESS = os.getenv("EMAIL_ADDRESS")
 EMAIL_APP_PASSWORD = os.getenv("EMAIL_APP_PASSWORD")
 
 
-# Admin Login
-ADMIN_USERNAME = "admin"
-ADMIN_PASSWORD_HASH = generate_password_hash("Admin@123")
+# =====================================
+# ADMIN LOGIN
+# =====================================
+
+ADMIN_USERNAME = os.getenv("ADMIN_USERNAME")
+
+ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD")
 
 
-# Database Connection
+ADMIN_PASSWORD_HASH = (
+    generate_password_hash(ADMIN_PASSWORD)
+    if ADMIN_PASSWORD
+    else None
+)
+
+
+# =====================================
+# DATABASE CONNECTION
+# =====================================
+
 def get_db():
 
     conn = sqlite3.connect("users.db")
@@ -49,7 +75,10 @@ def get_db():
     return conn
 
 
-# Create Database
+# =====================================
+# CREATE DATABASE
+# =====================================
+
 def create_database():
 
     conn = get_db()
@@ -77,11 +106,17 @@ def create_database():
     conn.close()
 
 
-# Send Email Function
+# =====================================
+# SEND EMAIL FUNCTION
+# =====================================
+
 def send_email(receiver_email, reset_link):
 
     if not EMAIL_ADDRESS or not EMAIL_APP_PASSWORD:
-        raise ValueError("Gmail settings are missing in .env file")
+
+        raise ValueError(
+            "Gmail settings are missing in .env file"
+        )
 
     msg = EmailMessage()
 
@@ -115,12 +150,18 @@ Thank you!
         context=context
     ) as server:
 
-        server.login(EMAIL_ADDRESS, EMAIL_APP_PASSWORD)
+        server.login(
+            EMAIL_ADDRESS,
+            EMAIL_APP_PASSWORD
+        )
 
         server.send_message(msg)
 
 
-# Generate Reset Token
+# =====================================
+# GENERATE RESET TOKEN
+# =====================================
+
 def generate_reset_token(email):
 
     serializer = URLSafeTimedSerializer(app.secret_key)
@@ -133,7 +174,10 @@ def generate_reset_token(email):
     return token
 
 
-# Verify Reset Token
+# =====================================
+# VERIFY RESET TOKEN
+# =====================================
+
 def verify_reset_token(token):
 
     serializer = URLSafeTimedSerializer(app.secret_key)
@@ -153,13 +197,18 @@ def verify_reset_token(token):
         return None
 
 
+# =====================================
 # LOGIN
+# =====================================
+
 @app.route("/", methods=["GET", "POST"])
 def home():
 
     if request.method == "POST":
 
-        email = request.form.get("email", "").strip().lower()
+        email = request.form.get(
+            "email", ""
+        ).strip().lower()
 
         password = request.form.get("password", "")
 
@@ -179,7 +228,10 @@ def home():
                 error="Account not found! Please create an account first."
             )
 
-        if not check_password_hash(user["password"], password):
+        if not check_password_hash(
+            user["password"],
+            password
+        ):
 
             return render_template(
                 "login.html",
@@ -197,23 +249,36 @@ def home():
     return render_template("login.html")
 
 
+# =====================================
 # SIGNUP
+# =====================================
+
 @app.route("/signup", methods=["GET", "POST"])
 def signup():
 
     if request.method == "POST":
 
-        full_name = request.form.get("full_name", "").strip()
+        full_name = request.form.get(
+            "full_name", ""
+        ).strip()
 
-        username = request.form.get("username", "").strip()
+        username = request.form.get(
+            "username", ""
+        ).strip()
 
-        email = request.form.get("email", "").strip().lower()
+        email = request.form.get(
+            "email", ""
+        ).strip().lower()
 
-        phone = request.form.get("phone", "").strip()
+        phone = request.form.get(
+            "phone", ""
+        ).strip()
 
         password = request.form.get("password", "")
 
-        confirm_password = request.form.get("confirm_password", "")
+        confirm_password = request.form.get(
+            "confirm_password", ""
+        )
 
         if not full_name or not username or not email or not password:
 
@@ -240,6 +305,7 @@ def signup():
                 (full_name, username, email, phone, password)
 
                 VALUES (?, ?, ?, ?, ?)
+
             """, (
                 full_name,
                 username,
@@ -269,7 +335,10 @@ def signup():
     return render_template("signup.html")
 
 
+# =====================================
 # DASHBOARD
+# =====================================
+
 @app.route("/dashboard")
 def dashboard():
 
@@ -285,6 +354,7 @@ def dashboard():
         FROM users
 
         WHERE id = ?
+
     """, (session["user_id"],)).fetchone()
 
     conn.close()
@@ -301,7 +371,10 @@ def dashboard():
     )
 
 
+# =====================================
 # EDIT PROFILE
+# =====================================
+
 @app.route("/edit-profile", methods=["GET", "POST"])
 def edit_profile():
 
@@ -313,13 +386,21 @@ def edit_profile():
 
     if request.method == "POST":
 
-        full_name = request.form.get("full_name", "").strip()
+        full_name = request.form.get(
+            "full_name", ""
+        ).strip()
 
-        username = request.form.get("username", "").strip()
+        username = request.form.get(
+            "username", ""
+        ).strip()
 
-        email = request.form.get("email", "").strip().lower()
+        email = request.form.get(
+            "email", ""
+        ).strip().lower()
 
-        phone = request.form.get("phone", "").strip()
+        phone = request.form.get(
+            "phone", ""
+        ).strip()
 
         if not full_name or not username or not email:
 
@@ -347,6 +428,7 @@ def edit_profile():
                     phone = ?
 
                 WHERE id = ?
+
             """, (
                 full_name,
                 username,
@@ -397,13 +479,18 @@ def edit_profile():
     )
 
 
+# =====================================
 # FORGOT PASSWORD
+# =====================================
+
 @app.route("/forgot-password", methods=["GET", "POST"])
 def forgot_password():
 
     if request.method == "POST":
 
-        email = request.form.get("email", "").strip().lower()
+        email = request.form.get(
+            "email", ""
+        ).strip().lower()
 
         conn = get_db()
 
@@ -445,7 +532,10 @@ def forgot_password():
     return render_template("forgot_password.html")
 
 
+# =====================================
 # RESET PASSWORD
+# =====================================
+
 @app.route("/reset-password/<token>", methods=["GET", "POST"])
 def reset_password(token):
 
@@ -463,7 +553,9 @@ def reset_password(token):
 
         password = request.form.get("password", "")
 
-        confirm_password = request.form.get("confirm_password", "")
+        confirm_password = request.form.get(
+            "confirm_password", ""
+        )
 
         if len(password) < 8:
 
@@ -491,6 +583,7 @@ def reset_password(token):
             SET password = ?
 
             WHERE email = ?
+
         """, (
             hashed_password,
             email
@@ -511,7 +604,10 @@ def reset_password(token):
     )
 
 
+# =====================================
 # LOGOUT
+# =====================================
+
 @app.route("/logout")
 def logout():
 
@@ -520,7 +616,10 @@ def logout():
     return redirect(url_for("home"))
 
 
+# =====================================
 # ADMIN LOGIN
+# =====================================
+
 @app.route("/admin", methods=["GET", "POST"])
 def admin_login():
 
@@ -530,9 +629,14 @@ def admin_login():
 
         password = request.form.get("password", "")
 
-        if username == ADMIN_USERNAME and check_password_hash(
-            ADMIN_PASSWORD_HASH,
-            password
+        if (
+            ADMIN_USERNAME
+            and ADMIN_PASSWORD_HASH
+            and username == ADMIN_USERNAME
+            and check_password_hash(
+                ADMIN_PASSWORD_HASH,
+                password
+            )
         ):
 
             session.clear()
@@ -549,7 +653,10 @@ def admin_login():
     return render_template("admin_login.html")
 
 
+# =====================================
 # ADMIN DASHBOARD
+# =====================================
+
 @app.route("/admin/dashboard")
 def admin_dashboard():
 
@@ -569,6 +676,7 @@ def admin_dashboard():
         FROM users
 
         ORDER BY id DESC
+
     """).fetchall()
 
     conn.close()
@@ -580,7 +688,10 @@ def admin_dashboard():
     )
 
 
+# =====================================
 # DELETE USER
+# =====================================
+
 @app.route("/admin/delete/<int:user_id>", methods=["POST"])
 def delete_user(user_id):
 
@@ -602,7 +713,10 @@ def delete_user(user_id):
     return redirect(url_for("admin_dashboard"))
 
 
+# =====================================
 # ADMIN LOGOUT
+# =====================================
+
 @app.route("/admin/logout")
 def admin_logout():
 
@@ -615,9 +729,12 @@ def admin_logout():
     return redirect(url_for("admin_login"))
 
 
+# =====================================
 # RUN APPLICATION
+# =====================================
+
+create_database()
+
 if __name__ == "__main__":
 
-    create_database()
-
-    app.run(debug=True)
+   app.run(debug=True)
